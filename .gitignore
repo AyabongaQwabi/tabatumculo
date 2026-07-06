@@ -33,7 +33,7 @@ yarn-error.log*
 .env*.local
 
 # private fulfillment assets (use Vercel Blob in production)
-/private/full-tracks/
+/private/
 
 # vercel
 .vercel

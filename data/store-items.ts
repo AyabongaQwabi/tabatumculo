@@ -14,6 +14,16 @@ export interface StoreItem {
 
 export const storeItems: StoreItem[] = [
   {
+    id: "room-27-book",
+    title: "Room 27: Do Not Disturb",
+    type: "book",
+    priceCents: 19900,
+    coverArt: "/book-cover.png",
+    description:
+      "Ekasi Chronicles in print — gritty township storytelling from the stoep to the page.",
+    fullDownloadBlobPath: "books/room-27-do-not-disturb.pdf",
+  },
+  {
     id: "unopinky-streetwear",
     title: "UnoPinky Streetwear",
     type: "merch",

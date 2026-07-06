@@ -20,7 +20,7 @@ export function SpazaSection() {
           index="03"
           label="Digital Store"
           title="The Spaza"
-          description="Tracks and projects — instant digital delivery. All sales final."
+          description="Music, Room 27, and more — instant digital delivery. All sales final."
         />
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">

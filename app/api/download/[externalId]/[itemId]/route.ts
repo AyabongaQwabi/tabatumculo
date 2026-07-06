@@ -4,9 +4,28 @@ import { NextResponse } from "next/server";
 import { getFulfillmentUrl } from "@/lib/fulfillment";
 import { getOrder } from "@/lib/orders";
 
-const LOCAL_FILES: Record<string, string> = {
-  "full-tracks/ma-brrr-full.mp3": "ma-brrr-full.mp3",
-  "full-tracks/uzomitha-full.mp3": "uzomitha-full.mp3",
+interface LocalFulfillment {
+  file: string;
+  dir: string;
+  contentType: string;
+}
+
+const LOCAL_FILES: Record<string, LocalFulfillment> = {
+  "full-tracks/ma-brrr-full.mp3": {
+    file: "ma-brrr-full.mp3",
+    dir: "private/full-tracks",
+    contentType: "audio/mpeg",
+  },
+  "full-tracks/uzomitha-full.mp3": {
+    file: "uzomitha-full.mp3",
+    dir: "private/full-tracks",
+    contentType: "audio/mpeg",
+  },
+  "books/room-27-do-not-disturb.pdf": {
+    file: "Room-27-Do-Not-Disturb.pdf",
+    dir: "private/books",
+    contentType: "application/pdf",
+  },
 };
 
 export async function GET(
@@ -36,19 +55,15 @@ export async function GET(
     return NextResponse.redirect(url);
   }
 
-  const localFile = LOCAL_FILES[lineItem.fulfillmentPath];
-  if (localFile) {
+  const local = LOCAL_FILES[lineItem.fulfillmentPath];
+  if (local) {
     try {
-      const filePath = path.join(
-        process.cwd(),
-        "private/full-tracks",
-        localFile,
-      );
+      const filePath = path.join(process.cwd(), local.dir, local.file);
       const buffer = await readFile(filePath);
       return new NextResponse(buffer, {
         headers: {
-          "Content-Type": "audio/mpeg",
-          "Content-Disposition": `attachment; filename="${localFile}"`,
+          "Content-Type": local.contentType,
+          "Content-Disposition": `attachment; filename="${local.file}"`,
         },
       });
     } catch {

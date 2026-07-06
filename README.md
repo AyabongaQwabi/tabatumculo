@@ -27,7 +27,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `YOCO_WEBHOOK_SECRET` | `whsec_...` from Yoco Business Portal |
 | `NEXT_PUBLIC_SITE_URL` | e.g. `http://localhost:3000` or production URL |
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` | Upstash Redis (optional locally — uses in-memory store) |
-| `BLOB_MA_BRRR_URL` etc. | Vercel Blob URLs for full tracks after upload |
+| `BLOB_MA_BRRR_URL` etc. | Vercel Blob URLs for full tracks and Room 27 PDF after upload |
 
 ## Asset upload (Vercel Blob)
 
