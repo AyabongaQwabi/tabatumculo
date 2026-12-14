@@ -27,12 +27,22 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://tabat.umculo.app",
   ),
   title: "Ta Bat — The Ekasi Intellectual",
   description:
     "Kwaito roots. Xhosa Trap futures. Stories straight from the stoep.",
   openGraph: {
+    title: "Ta Bat — The Ekasi Intellectual",
+    description: "Kwaito roots. Xhosa Trap futures. Stories straight from the stoep.",
+    images: ["/hero/ta-bat-portrait.jpeg"],
+    type: "website",
+    url: "/",
+    siteName: "Ta Bat",
+    locale: "en_ZA",
+  },
+  twitter: {
+    card: "summary_large_image",
     title: "Ta Bat — The Ekasi Intellectual",
     description: "Kwaito roots. Xhosa Trap futures. Stories straight from the stoep.",
     images: ["/hero/ta-bat-portrait.jpeg"],
@@ -69,6 +79,12 @@ export default function RootLayout({
             document.head.appendChild(script);
           })();
         `}</Script>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({"@context": "https://schema.org", "@graph": [{"@type": "MusicGroup", "@id": "https://tabat.umculo.app/#artist", "name": "Ta Bat", "url": "https://tabat.umculo.app", "image": "https://tabat.umculo.app/hero/ta-bat-portrait.jpeg", "genre": ["Kwaito", "Xhosa trap"]}, {"@type": "WebSite", "@id": "https://tabat.umculo.app/#website", "url": "https://tabat.umculo.app", "name": "Ta Bat", "inLanguage": "en-ZA", "about": {"@id": "https://tabat.umculo.app/#artist"}}]}),
+          }}
+        />
       </body>
     </html>
   );

@@ -5,6 +5,8 @@ import { LinkUpSection } from "@/components/LinkUpSection";
 import { Room27Section } from "@/components/Room27Section";
 import { SpazaSection } from "@/components/SpazaSection";
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default function HomePage() {
   return (
     <main>
