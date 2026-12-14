@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import { getOrder, saveOrder } from "@/lib/orders";
+import { notifyOwner } from "@/lib/whatsapp";
 
 export const runtime = "nodejs";
 
@@ -103,6 +104,7 @@ export async function POST(request: Request) {
       order.status = "paid";
       order.processedWebhooks.push(webhookId);
       await saveOrder(order);
+      await notifyOwner(`Tabat store: payment of R${order.totalCents / 100} received`, `tabat:${order.externalId}`);
     }
   }
 
