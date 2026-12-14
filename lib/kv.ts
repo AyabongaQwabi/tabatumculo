@@ -21,8 +21,10 @@ function getRedis(): Redis | null {
 export async function kvGet(key: string): Promise<string | null> {
   const redis = getRedis();
   if (redis) {
-    const value = await redis.get<string>(key);
-    return value ?? null;
+    // The client parses stored JSON for us; callers here expect the string.
+    const value = await redis.get<unknown>(key);
+    if (value == null) return null;
+    return typeof value === "string" ? value : JSON.stringify(value);
   }
   return getMemoryStore().get(key) ?? null;
 }
@@ -36,14 +38,3 @@ export async function kvSet(key: string, value: string): Promise<void> {
   getMemoryStore().set(key, value);
 }
 
-export async function kvSetNx(key: string, value: string): Promise<boolean> {
-  const redis = getRedis();
-  if (redis) {
-    const result = await redis.setnx(key, value);
-    return result === 1;
-  }
-  const store = getMemoryStore();
-  if (store.has(key)) return false;
-  store.set(key, value);
-  return true;
-}

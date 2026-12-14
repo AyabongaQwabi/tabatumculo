@@ -26,6 +26,12 @@ export async function POST(request: Request) {
       );
     }
 
+    // Never take money in production that we could not record or confirm.
+    const { YOCO_WEBHOOK_SECRET, KV_REST_API_URL, KV_REST_API_TOKEN, NODE_ENV } = process.env;
+    if (NODE_ENV === "production" && !(YOCO_WEBHOOK_SECRET && KV_REST_API_URL && KV_REST_API_TOKEN)) {
+      return NextResponse.json({ error: "Payment gateway not configured" }, { status: 503 });
+    }
+
     const externalId = uuidv4();
     const siteUrl = getSiteUrl();
 
@@ -50,6 +56,8 @@ export async function POST(request: Request) {
         amount: validated.totalCents,
         currency: "ZAR",
         externalId,
+        // The webhook gets only the metadata back. `app` separates us from other sites on the account.
+        metadata: { app: "tabatumculo", externalId },
         successUrl: `${siteUrl}/order/${externalId}`,
         cancelUrl: `${siteUrl}/cart`,
         failureUrl: `${siteUrl}/cart?error=payment_failed`,

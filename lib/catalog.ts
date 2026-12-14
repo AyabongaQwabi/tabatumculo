@@ -36,7 +36,7 @@ export function validateCart(lines: CartLineInput[]): ValidatedCart | null {
   const items: ValidatedLineItem[] = [];
 
   for (const line of lines) {
-    if (!line.id || line.quantity < 1 || line.quantity > 10) return null;
+    if (!line.id || !Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 10) return null;
 
     if (line.source === "release") {
       const release = getReleaseById(line.id);

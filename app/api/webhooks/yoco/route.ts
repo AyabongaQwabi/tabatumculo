@@ -1,11 +1,6 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
-import {
-  claimWebhookEvent,
-  getOrder,
-  markOrderStatus,
-  saveOrder,
-} from "@/lib/orders";
+import { getOrder, saveOrder } from "@/lib/orders";
 
 export const runtime = "nodejs";
 
@@ -48,23 +43,10 @@ function verifySignature(
 interface YocoWebhookPayload {
   type?: string;
   payload?: {
-    metadata?: { externalId?: string };
-    externalId?: string;
+    amount?: number;
+    currency?: string;
+    metadata?: { app?: string; externalId?: string };
   };
-  data?: {
-    metadata?: { externalId?: string };
-    externalId?: string;
-  };
-}
-
-function extractExternalId(payload: YocoWebhookPayload): string | null {
-  return (
-    payload.payload?.externalId ??
-    payload.payload?.metadata?.externalId ??
-    payload.data?.externalId ??
-    payload.data?.metadata?.externalId ??
-    null
-  );
 }
 
 export async function POST(request: Request) {
@@ -100,31 +82,27 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 
-  const isNew = await claimWebhookEvent(webhookId);
-  if (!isNew) {
-    return NextResponse.json({ received: true, duplicate: true });
-  }
-
-  let payload: YocoWebhookPayload;
+  let event: YocoWebhookPayload;
   try {
-    payload = JSON.parse(rawBody) as YocoWebhookPayload;
+    event = JSON.parse(rawBody) as YocoWebhookPayload;
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const eventType = payload.type ?? "";
-  const externalId = extractExternalId(payload);
+  // Only our own successes matter. A failed card can be retried on the same checkout.
+  const { amount, currency, metadata } = event.payload ?? {};
+  if (event.type !== "payment.succeeded" || metadata?.app !== "tabatumculo" || !metadata.externalId) {
+    return NextResponse.json({ received: true, ignored: true });
+  }
 
-  if (externalId) {
-    if (eventType === "payment.succeeded") {
-      const order = await getOrder(externalId);
-      if (order && order.status !== "paid") {
-        order.status = "paid";
-        order.processedWebhooks.push(webhookId);
-        await saveOrder(order);
-      }
-    } else if (eventType === "payment.failed") {
-      await markOrderStatus(externalId, "failed");
+  const order = await getOrder(metadata.externalId);
+  if (order && order.status !== "paid") {
+    if (amount !== order.totalCents || currency !== "ZAR") {
+      console.error("Yoco amount does not match the order", order.externalId);
+    } else {
+      order.status = "paid";
+      order.processedWebhooks.push(webhookId);
+      await saveOrder(order);
     }
   }
 
