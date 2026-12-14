@@ -1,3 +1,4 @@
+import Script from "next/script";
 import { Bebas_Neue, Inter, Lora } from "next/font/google";
 import type { Metadata } from "next";
 import { CartProvider } from "@/context/CartContext";
@@ -54,6 +55,20 @@ export default function RootLayout({
           {children}
           <CartDrawer />
         </CartProvider>
+        <Script id="google-analytics" strategy="afterInteractive">{`
+          (function () {
+            if (location.hostname !== 'tabat.umculo.app') return;
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+            gtag('js', new Date());
+            gtag('config', 'G-BC7YVC4X7L');
+
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://www.googletagmanager.com/gtag/js?id=G-BC7YVC4X7L';
+            document.head.appendChild(script);
+          })();
+        `}</Script>
       </body>
     </html>
   );
